@@ -1,8 +1,9 @@
-import z from "zod";
+import { IsEmail, IsNotEmpty } from "class-validator";
 
-export const authUserSchema = z.object({
-  email: z.email(),
-  password: z.string(),
-});
+export class AuthUserDto {
+  @IsEmail()
+  email: string;
 
-export type AuthUserDto = z.infer<typeof authUserSchema>;
+  @IsNotEmpty()
+  password: string;
+}
