@@ -14,8 +14,6 @@ import { ChatParticipantsModule } from "./chat/chat-participants.module.js";
 import { ChatsModule } from "./chat/chats.module.js";
 import { MessagesModule } from "./chat/messages.module.js";
 import { UsersModule } from "./chat/users.module.js";
-import { CredentialsModule } from "./credentials/credentials.module.js";
-import { TokensModule } from "./tokens/tokens.module.js";
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -59,8 +57,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     MessagesModule,
     ChatParticipantsModule,
     AuthModule,
-    CredentialsModule,
-    TokensModule,
   ],
 })
 export class AppModule {}
