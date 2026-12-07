@@ -5,7 +5,7 @@ import { Repository } from "typeorm";
 import { User } from "../../entities/user.entity.js";
 import { CredentialsService } from "../credentials/credentials.service.js";
 import { TokensService } from "../tokens/tokens.service.js";
-import { AuthUserDto } from "./dto/register.dto.js";
+import { AuthUserDto } from "./dto/auth.dto.js";
 
 @Injectable()
 export class AuthService {
