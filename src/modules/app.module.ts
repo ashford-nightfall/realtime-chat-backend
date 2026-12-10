@@ -10,10 +10,10 @@ import { Chat } from "../entities/chat.entity.js";
 import { Message } from "../entities/message.entity.js";
 import { User } from "../entities/user.entity.js";
 import { AuthModule } from "./auth/auth.module.js";
-import { ChatParticipantsModule } from "./chat/chat-participants.module.js";
-import { ChatsModule } from "./chat/chats.module.js";
-import { MessagesModule } from "./chat/messages.module.js";
-import { UsersModule } from "./chat/users.module.js";
+import { ChatParticipantsModule } from "./chat-participants/chat-participants.module.js";
+import { ChatsModule } from "./chats/chats.module.js";
+import { MessagesModule } from "./messages/messages.module.js";
+import { UsersModule } from "./users/users.module.js";
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
