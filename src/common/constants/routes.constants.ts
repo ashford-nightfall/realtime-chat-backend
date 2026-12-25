@@ -4,4 +4,5 @@ export const ROUTES = {
     REGISTER: "register",
     LOGIN: "login",
   },
+  CHATS: { BASE: "chats" },
 } as const;
