@@ -14,6 +14,9 @@ export class ChatParticipant extends BaseEntity {
   @JoinColumn({ name: "user_id" })
   user: Relation<User>;
 
+  @Column({ name: "user_id" })
+  userId: string;
+
   @ManyToOne(() => Chat, (chat) => chat.chatParticipants, {
     nullable: false,
     onDelete: "CASCADE",
