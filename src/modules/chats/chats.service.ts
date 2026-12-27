@@ -6,7 +6,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
+import { Repository } from "typeorm";
 
 import { ChatParticipant } from "../../entities/chat-participant.entity.js";
 import { Chat } from "../../entities/chat.entity.js";
@@ -48,15 +48,13 @@ export class ChatsService {
 
     // Check whether a chat between the creator and the interlocutor already exists
     const chatExists = await this.chatParticipantRepository
-      .createQueryBuilder("chatParticipant")
-      .select("chatParticipant.chat_id", "chatId")
-      .addSelect("COUNT(chatParticipant.chat_id)")
-      .where({ userId: In([chatCreatorId, interlocutorId]) })
-      .groupBy("chatParticipant.chat_id")
-      .having("COUNT(chatParticipant.chat_id) > :num", { num: 1 })
-      .getRawMany();
+      .createQueryBuilder("chatCreator")
+      .innerJoin(ChatParticipant, "interlocutor", "interlocutor.chatId = chatCreator.chatId")
+      .where("chatCreator.userId = :chatCreatorId", { chatCreatorId })
+      .andWhere("interlocutor.userId = :interlocutorId", { interlocutorId })
+      .getExists();
 
-    if (chatExists.length) {
+    if (chatExists) {
       throw new ConflictException("A chat between these users already exists");
     }
 
