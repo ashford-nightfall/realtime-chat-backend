@@ -1,5 +1,5 @@
 import { AuthenticationGuard, CurrentUser } from "@nestjs/authentication";
-import { Body, Controller, Param, Post, Put, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, UseGuards } from "@nestjs/common";
 
 import { ROUTES } from "../../common/constants/routes.constants.js";
 import type { AuthUser } from "../auth/types/auth-user.type.js";
@@ -17,6 +17,11 @@ export class ChatsController {
       chatCreatorId: user.id,
       interlocutorId: createChatDto.interlocutor_id,
     });
+  }
+
+  @Get()
+  getChats(@CurrentUser() user: AuthUser) {
+    return this.chatsService.getChats(user.id);
   }
 
   @Put(ROUTES.CHATS.ARCHIVE)

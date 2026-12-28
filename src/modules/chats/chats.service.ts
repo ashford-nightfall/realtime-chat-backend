@@ -88,6 +88,17 @@ export class ChatsService {
     }
   }
 
+  async getChats(userId: string) {
+    // Check that the user exists
+    const user = await this.userRepository.findOneBy({ id: userId });
+
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    return this.chatRepository.find({ where: { chatParticipants: { userId } } });
+  }
+
   async archiveChat(args: UpdateChatArchiveStatusArgs) {
     const { chatId, userId } = args;
 
