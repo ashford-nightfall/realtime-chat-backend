@@ -2,11 +2,12 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { DataSource, Repository } from "typeorm";
 
 import { ChatParticipant } from "../../entities/chat-participant.entity.js";
 import { Chat } from "../../entities/chat.entity.js";
@@ -22,6 +23,7 @@ export class ChatsService {
     private readonly chatRepository: Repository<Chat>,
     @InjectRepository(ChatParticipant)
     private readonly chatParticipantRepository: Repository<ChatParticipant>,
+    private dataSource: DataSource,
   ) {}
 
   async createChat(args: CreateChatArgs) {
@@ -58,14 +60,31 @@ export class ChatsService {
       throw new ConflictException("A chat between these users already exists");
     }
 
-    // TODO: Move chat and participant creation into a DB transaction
-    const createdChat = await this.chatRepository.save({});
+    const queryRunner = this.dataSource.createQueryRunner();
 
-    await this.chatParticipantRepository.save([
-      { userId: chatCreatorId, chatId: createdChat.id },
-      { userId: interlocutorId, chatId: createdChat.id },
-    ]);
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
 
-    return createdChat;
+    try {
+      const chat = this.chatRepository.create({});
+
+      const createdChat = await queryRunner.manager.save(chat);
+
+      const chatParticipants = this.chatParticipantRepository.create([
+        { userId: chatCreatorId, chatId: createdChat.id },
+        { userId: interlocutorId, chatId: createdChat.id },
+      ]);
+
+      await queryRunner.manager.save(chatParticipants);
+
+      await queryRunner.commitTransaction();
+
+      return createdChat;
+    } catch {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException("Internal server error");
+    } finally {
+      await queryRunner.release();
+    }
   }
 }
