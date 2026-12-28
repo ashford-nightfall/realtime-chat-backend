@@ -1,5 +1,5 @@
 import { AuthenticationGuard, CurrentUser } from "@nestjs/authentication";
-import { Body, Controller, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Param, Post, Put, UseGuards } from "@nestjs/common";
 
 import { ROUTES } from "../../common/constants/routes.constants.js";
 import type { AuthUser } from "../auth/types/auth-user.type.js";
@@ -17,5 +17,15 @@ export class ChatsController {
       chatCreatorId: user.id,
       interlocutorId: createChatDto.interlocutor_id,
     });
+  }
+
+  @Put(ROUTES.CHATS.ARCHIVE)
+  archiveChat(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+    return this.chatsService.archiveChat({ userId: user.id, chatId: id });
+  }
+
+  @Put(ROUTES.CHATS.RESTORE)
+  restoreChat(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+    return this.chatsService.restoreChat({ userId: user.id, chatId: id });
   }
 }

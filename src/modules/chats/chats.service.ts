@@ -12,7 +12,7 @@ import { DataSource, Repository } from "typeorm";
 import { ChatParticipant } from "../../entities/chat-participant.entity.js";
 import { Chat } from "../../entities/chat.entity.js";
 import { User } from "../../entities/user.entity.js";
-import { CreateChatArgs } from "./types/chats.type.js";
+import type { UpdateChatArchiveStatusArgs, CreateChatArgs } from "./types/chats.type.js";
 
 @Injectable()
 export class ChatsService {
@@ -86,5 +86,81 @@ export class ChatsService {
     } finally {
       await queryRunner.release();
     }
+  }
+
+  async archiveChat(args: UpdateChatArchiveStatusArgs) {
+    const { chatId, userId } = args;
+
+    // Check that the user exists
+    const user = await this.userRepository.findOneBy({ id: userId });
+
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    // Check that the chat exists
+    const chat = await this.chatRepository.findOneBy({ id: chatId });
+
+    if (!chat) {
+      throw new NotFoundException("Chat not found");
+    }
+
+    // Check that the user participates the chat
+    const chatParticipant = await this.chatParticipantRepository.findOne({
+      where: { chatId, userId },
+    });
+
+    if (!chatParticipant) {
+      throw new NotFoundException("Chat participant not found");
+    }
+
+    // Check the chat is active for that user
+    if (chatParticipant.archivedAt) {
+      throw new ConflictException("Chat participant is already archived");
+    }
+
+    chatParticipant.archivedAt = new Date();
+
+    const updatedChatParticipant = await this.chatParticipantRepository.save(chatParticipant);
+
+    return updatedChatParticipant;
+  }
+
+  async restoreChat(args: UpdateChatArchiveStatusArgs) {
+    const { chatId, userId } = args;
+
+    // Check that the user exists
+    const user = await this.userRepository.findOneBy({ id: userId });
+
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    // Check that the chat exists
+    const chat = await this.chatRepository.findOneBy({ id: chatId });
+
+    if (!chat) {
+      throw new NotFoundException("Chat not found");
+    }
+
+    // Check that the user participates the chat
+    const chatParticipant = await this.chatParticipantRepository.findOne({
+      where: { chatId, userId },
+    });
+
+    if (!chatParticipant) {
+      throw new NotFoundException("Chat participant not found");
+    }
+
+    // Check the chat is archived for that user
+    if (!chatParticipant.archivedAt) {
+      throw new ConflictException("Chat participant is already active");
+    }
+
+    chatParticipant.archivedAt = null;
+
+    const updatedChatParticipant = await this.chatParticipantRepository.save(chatParticipant);
+
+    return updatedChatParticipant;
   }
 }
