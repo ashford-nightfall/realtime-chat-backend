@@ -26,4 +26,7 @@ export class ChatParticipant extends BaseEntity {
 
   @Column({ name: "chat_id" })
   chatId: string;
+
+  @Column({ name: "archived_at", type: "timestamptz", nullable: true })
+  archivedAt: Date | null;
 }
