@@ -96,7 +96,15 @@ export class ChatsService {
       throw new UnauthorizedException("User not found");
     }
 
-    return this.chatRepository.find({ where: { chatParticipants: { userId } } });
+    const participants = await this.chatParticipantRepository.find({
+      where: { userId },
+      relations: { chat: true },
+    });
+
+    return participants.map(({ chat, archivedAt }) => ({
+      ...chat,
+      status: archivedAt ? "ARCHIVED" : "ACTIVE",
+    }));
   }
 
   async archiveChat(args: UpdateChatArchiveStatusArgs) {
