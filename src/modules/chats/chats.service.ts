@@ -12,7 +12,12 @@ import { DataSource, Repository } from "typeorm";
 import { ChatParticipant } from "../../entities/chat-participant.entity.js";
 import { Chat } from "../../entities/chat.entity.js";
 import { User } from "../../entities/user.entity.js";
-import type { UpdateChatArchiveStatusArgs, CreateChatArgs } from "./types/chats.type.js";
+import { CHATS_STATUS } from "./constants/chats.constants.js";
+import type {
+  UpdateChatArchiveStatusArgs,
+  CreateChatArgs,
+  ChatResponseDto,
+} from "./types/chats.type.js";
 
 @Injectable()
 export class ChatsService {
@@ -88,7 +93,7 @@ export class ChatsService {
     }
   }
 
-  async getChats(userId: string) {
+  async getChats(userId: string): Promise<ChatResponseDto[]> {
     // Check that the user exists
     const user = await this.userRepository.findOneBy({ id: userId });
 
@@ -103,7 +108,7 @@ export class ChatsService {
 
     return participants.map(({ chat, archivedAt }) => ({
       ...chat,
-      status: archivedAt ? "ARCHIVED" : "ACTIVE",
+      status: archivedAt ? CHATS_STATUS.ARCHIVED : CHATS_STATUS.ACTIVE,
     }));
   }
 
