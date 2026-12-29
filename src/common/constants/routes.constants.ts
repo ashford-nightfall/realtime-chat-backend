@@ -5,4 +5,5 @@ export const ROUTES = {
     LOGIN: "login",
   },
   CHATS: { BASE: "chats", ARCHIVE: ":id/archive", RESTORE: ":id/restore" },
+  MESSAGES: { BASE: "messages" },
 } as const;
