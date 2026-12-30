@@ -1,9 +1,9 @@
 import { AuthenticationGuard, CurrentUser } from "@nestjs/authentication";
-import { Body, Controller, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Param, Post, Put, UseGuards } from "@nestjs/common";
 
 import { ROUTES } from "../../common/constants/routes.constants.js";
 import type { AuthUser } from "../auth/types/auth-user.type.js";
-import { CreateMessageDto } from "./dto/messages.dto.js";
+import { CreateMessageDto, UpdateMessageDto } from "./dto/messages.dto.js";
 import { MessagesService } from "./messages.service.js";
 
 @UseGuards(AuthenticationGuard)
@@ -17,6 +17,19 @@ export class MessagesController {
       userId: user.id,
       chatId: createMessageDto.chat_id,
       text: createMessageDto.text,
+    });
+  }
+
+  @Put(ROUTES.MESSAGES.BY_ID)
+  updateMessage(
+    @CurrentUser() user: AuthUser,
+    @Body() updateMessageDto: UpdateMessageDto,
+    @Param("id") id: string,
+  ) {
+    return this.messagesService.updateMessage({
+      userId: user.id,
+      messageId: id,
+      text: updateMessageDto.text,
     });
   }
 }

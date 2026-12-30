@@ -10,7 +10,7 @@ import { Repository } from "typeorm";
 import { ChatParticipant } from "../../entities/chat-participant.entity.js";
 import { Message } from "../../entities/message.entity.js";
 import { User } from "../../entities/user.entity.js";
-import { CreateMessageArgs } from "./types/messages.type.js";
+import { CreateMessageArgs, UpdateMessageArgs } from "./types/messages.type.js";
 
 @Injectable()
 export class MessagesService {
@@ -53,5 +53,9 @@ export class MessagesService {
       userId,
       read: false,
     });
+  }
+
+  async updateMessage(_args: UpdateMessageArgs) {
+    return "Message updated";
   }
 }

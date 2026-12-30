@@ -8,3 +8,9 @@ export class CreateMessageDto {
   @IsUUID()
   chat_id: string;
 }
+
+export class UpdateMessageDto {
+  @IsString()
+  @IsNotEmpty()
+  text: string;
+}
