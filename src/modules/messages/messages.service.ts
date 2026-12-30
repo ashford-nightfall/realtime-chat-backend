@@ -55,7 +55,42 @@ export class MessagesService {
     });
   }
 
-  async updateMessage(_args: UpdateMessageArgs) {
-    return "Message updated";
+  async updateMessage(args: UpdateMessageArgs) {
+    const { userId, messageId, text } = args;
+
+    // Check that the user exists
+    const user = await this.userRepository.findOneBy({ id: userId });
+
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    // Check that the message exists and the user is its author
+    const message = await this.messageRepository.findOneBy({ id: messageId, userId });
+
+    if (!message) {
+      throw new NotFoundException("Message not found");
+    }
+
+    const chatParticipant = await this.chatParticipantRepository.findOneBy({
+      userId,
+      chatId: message.chatId,
+    });
+
+    // Check that the user is a participant in the chat
+    if (!chatParticipant) {
+      throw new NotFoundException("You are not a participant in this chat");
+    }
+
+    // Check that the user has not archived the chat
+    if (chatParticipant.archivedAt) {
+      throw new ConflictException("Cannot update a message in an archived chat");
+    }
+
+    message.text = text;
+
+    const updatedMessage = await this.messageRepository.save(message);
+
+    return updatedMessage;
   }
 }
